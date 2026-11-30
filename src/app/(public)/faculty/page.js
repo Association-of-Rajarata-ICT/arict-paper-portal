@@ -5,7 +5,9 @@ import { formatCourseCode, otherCourses, papersForCourse } from "@/lib/curriculu
 import { pageMetadata } from "@/lib/seo";
 import { getPublicPapers } from "@/lib/server/publicPapers";
 
-export const dynamic = "force-dynamic";
+// Rendered once and served from the CDN. Matches PAPERS_CACHE_SECONDS; admin edits clear it at once
+// (see papersRepository.js). A function run per visit was what used up the free origin transfer.
+export const revalidate = 10800;
 export const metadata = pageMetadata("/faculty");
 
 const courseRow = ({ code, title }, count) => ({
@@ -25,8 +27,10 @@ export default async function FacultyPage() {
     courses = COURSES.map((course) => ({ ...course, count: papersForCourse(papers, course.code).length }))
       .filter((course) => course.count > 0);
     others = otherCourses(papers);
-  } catch {
+  } catch (error) {
     console.error("The faculty page could not load the course list.");
+    // Rethrow so a failed render is never cached; Next keeps serving the last good page.
+    throw error;
   }
   const groups = [...new Set(courses.map((course) => course.year))].sort().map((year) => ({
     label: `Year ${year}`,

@@ -4,15 +4,19 @@ import { ARICT_SOCIAL_LINKS } from "@/lib/constants";
 import { pageMetadata, PUBLIC_PAGES, serializeJsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { getPublicPapers } from "@/lib/server/publicPapers";
 
-export const dynamic = "force-dynamic";
+// Rendered once and served from the CDN. Matches PAPERS_CACHE_SECONDS; admin edits clear it at once
+// (see papersRepository.js). A function run per visit was what used up the free origin transfer.
+export const revalidate = 10800;
 export const metadata = pageMetadata("/");
 
 export default async function HomePage() {
   let summary = null;
   try {
     summary = summarizeArchive(await getPublicPapers());
-  } catch {
+  } catch (error) {
     console.error("The home page could not load the paper archive.");
+    // Rethrow so a failed render is never cached; Next keeps serving the last good page.
+    throw error;
   }
   const structuredData = {
     "@context": "https://schema.org",

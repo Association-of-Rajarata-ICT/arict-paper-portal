@@ -35,7 +35,9 @@ export async function GET(_request, { params }) {
     headers: {
       "Content-Type": "application/zip",
       "Content-Disposition": `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
-      "Cache-Control": "no-store",
+      // Let the CDN keep the zip: every miss streams each PDF from Drive through a function, which is
+      // by far the biggest source of origin transfer.
+      "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }
