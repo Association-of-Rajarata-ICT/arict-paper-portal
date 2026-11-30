@@ -4,7 +4,8 @@ import { getPaperRouteId, mergeSharedPapers } from "@/lib/papers";
 import { paperMetadata, pageMetadata } from "@/lib/seo";
 import { getPublicPaper, getPublicPapers } from "@/lib/server/publicPapers";
 
-export const dynamic = "force-dynamic";
+// Cached at the CDN and rebuilt hourly; admin edits clear it at once (see papersRepository.js).
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { id } = await params;

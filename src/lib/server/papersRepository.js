@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { ensureSchema, query } from "@/lib/server/db";
 
 export const PAPERS_CACHE_TAG = "papers";
@@ -8,6 +8,10 @@ export const PAPERS_CACHE_TAG = "papers";
 function invalidatePapersCache() {
   try {
     revalidateTag(PAPERS_CACHE_TAG, { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/faculty");
+    revalidatePath("/paper/[id]", "page");
+    revalidatePath("/api/course-zip/[code]", "page");
   } catch {
     // Not running inside Next (e.g. a script): the cache simply expires on its own.
   }
